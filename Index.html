@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Letter from Agnes 可爱</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+    input, button { padding: 10px 14px; font-size: 16px; }
+    #hasil { white-space: pre-wrap; margin-top: 24px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <h2>Masukkan Kode Akses Surat</h2>
+  <input id="kode" placeholder="Contoh: SIS-4821" />
+  <button id="btn">Buka Surat</button>
+  <div id="hasil"></div>
+
+  <script>
+    const FUNCTION_URL = "https://btzijevpfpctfbiqtado.supabase.co/functions/v1/hyper-action";
+    const PUBLISHABLE_KEY = "sb_publishable_M0L6PtQZxrS4YrLBIuTqIA_NvsEDtry";
+
+    document.getElementById("btn").onclick = async () => {
+      const access_code = document.getElementById("kode").value.trim();
+      const hasil = document.getElementById("hasil");
+      hasil.textContent = "Membuka surat...";
+
+      const res = await fetch(FUNCTION_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": PUBLISHABLE_KEY,
+          "Authorization": "Bearer " + PUBLISHABLE_KEY
+        },
+        body: JSON.stringify({ access_code })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        hasil.textContent = data.error || "Kode tidak ditemukan.";
+        return;
+      }
+      hasil.textContent = "Untuk: " + data.letter.recipient_name + "\n\n" + data.letter.letter_text;
+    };
+  </script>
+</body>
+</html>
